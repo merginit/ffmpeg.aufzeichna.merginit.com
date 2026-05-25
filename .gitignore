@@ -1,0 +1,6 @@
+.build/
+dist/ffmpeg-lgpl/
+node_modules/
+npm-debug.log*
+playwright-report/
+test-results/

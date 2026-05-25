@@ -1,0 +1,167 @@
+# syntax=docker/dockerfile-upstream:master-labs
+
+FROM emscripten/emsdk:3.1.40 AS emsdk-base
+ARG EXTRA_CFLAGS
+ARG EXTRA_LDFLAGS
+ARG FFMPEG_ST
+ARG FFMPEG_MT
+ENV INSTALL_DIR=/opt
+ENV FFMPEG_VERSION=4729204c17f756e186d622060088371d10b34f7e
+ENV CFLAGS="-I$INSTALL_DIR/include $CFLAGS $EXTRA_CFLAGS"
+ENV CXXFLAGS="$CFLAGS"
+ENV LDFLAGS="-L$INSTALL_DIR/lib $LDFLAGS $CFLAGS $EXTRA_LDFLAGS"
+ENV EM_PKG_CONFIG_PATH=$EM_PKG_CONFIG_PATH:$INSTALL_DIR/lib/pkgconfig:/emsdk/upstream/emscripten/system/lib/pkgconfig
+ENV EM_TOOLCHAIN_FILE=$EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake
+ENV PKG_CONFIG_PATH=$PKG_CONFIG_PATH:$EM_PKG_CONFIG_PATH
+ENV FFMPEG_ST=$FFMPEG_ST
+ENV FFMPEG_MT=$FFMPEG_MT
+RUN apt-get update && \
+      apt-get install -y pkg-config autoconf automake libtool ragel git
+
+FROM emsdk-base AS libvpx-builder
+ENV LIBVPX_REF=10b9492dcf05b652e2e4b370e205bd605d421972
+ADD https://github.com/ffmpegwasm/libvpx.git#$LIBVPX_REF /src
+COPY build/libvpx.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS lame-builder
+ENV LAME_REF=2badea1974ae36cb8312afe99cff1e6b3b5decee
+ADD https://github.com/ffmpegwasm/lame.git#$LAME_REF /src
+COPY build/lame.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS ogg-builder
+ENV OGG_REF=bada45718453ac27b56773ae663f7e65112f6a6e
+ADD https://github.com/ffmpegwasm/Ogg.git#$OGG_REF /src
+COPY build/ogg.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS theora-builder
+COPY --from=ogg-builder $INSTALL_DIR $INSTALL_DIR
+ENV THEORA_REF=7ffd8b2ecfc2d93ae5e16028e7528e609266bfbf
+ADD https://github.com/ffmpegwasm/theora.git#$THEORA_REF /src
+COPY build/theora.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS opus-builder
+ENV OPUS_REF=e85ed7726db5d677c9c0677298ea0cb9c65bdd23
+ADD https://github.com/ffmpegwasm/opus.git#$OPUS_REF /src
+COPY build/opus.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS vorbis-builder
+COPY --from=ogg-builder $INSTALL_DIR $INSTALL_DIR
+ENV VORBIS_REF=7798164043197d7e33f02de4353ce2aa5b248225
+ADD https://github.com/ffmpegwasm/vorbis.git#$VORBIS_REF /src
+COPY build/vorbis.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS zlib-builder
+ENV ZLIB_REF=cacf7f1d4e3d44d871b605da3b647f07d718623f
+ADD https://github.com/ffmpegwasm/zlib.git#$ZLIB_REF /src
+COPY build/zlib.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS libwebp-builder
+COPY --from=zlib-builder $INSTALL_DIR $INSTALL_DIR
+ENV LIBWEBP_REF=ca332209cb5567c9b249c86788cb2dbf8847e760
+ADD https://github.com/ffmpegwasm/libwebp.git#$LIBWEBP_REF /src
+COPY build/libwebp.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS freetype2-builder
+ENV FREETYPE2_REF=6a2b3e4007e794bfc6c91030d0ed987f925164a8
+ADD https://github.com/ffmpegwasm/freetype2.git#$FREETYPE2_REF /src
+COPY build/freetype2.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS fribidi-builder
+ENV FRIBIDI_REF=f9e8e71a6fbf4a4619481284c9f484d10e559995
+ADD https://github.com/fribidi/fribidi.git#$FRIBIDI_REF /src
+COPY build/fribidi.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS harfbuzz-builder
+ENV HARFBUZZ_REF=4a1d891c6317d2c83e5f3c2607ec5f5ccedffcde
+ADD https://github.com/harfbuzz/harfbuzz.git#$HARFBUZZ_REF /src
+COPY build/harfbuzz.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS libass-builder
+COPY --from=freetype2-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=fribidi-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=harfbuzz-builder $INSTALL_DIR $INSTALL_DIR
+ENV LIBASS_REF=d149636f502f5774ae1a8fb4c554b122674393b2
+ADD https://github.com/libass/libass.git#$LIBASS_REF /src
+COPY build/libass.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS zimg-builder
+ENV ZIMG_REF=e5b0de6bebbcbc66732ed5afaafef6b2c7dfef87
+RUN git clone --recursive https://github.com/sekrit-twc/zimg.git /src && \
+      git -C /src checkout $ZIMG_REF && \
+      git -C /src submodule update --init --recursive
+COPY build/zimg.sh /src/build.sh
+RUN bash -x /src/build.sh
+
+FROM emsdk-base AS ffmpeg-base
+RUN embuilder build sdl2 sdl2-mt
+ADD https://github.com/FFmpeg/FFmpeg.git#$FFMPEG_VERSION /src
+COPY --from=libvpx-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=lame-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=opus-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=theora-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=vorbis-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=libwebp-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=libass-builder $INSTALL_DIR $INSTALL_DIR
+COPY --from=zimg-builder $INSTALL_DIR $INSTALL_DIR
+
+FROM ffmpeg-base AS ffmpeg-builder
+COPY build/ffmpeg.sh /src/build.sh
+RUN bash -x /src/build.sh \
+      --disable-gpl \
+      --disable-nonfree \
+      --enable-libvpx \
+      --enable-libmp3lame \
+      --enable-libtheora \
+      --enable-libvorbis \
+      --enable-libopus \
+      --enable-zlib \
+      --enable-libwebp \
+      --enable-libfreetype \
+      --enable-libfribidi \
+      --enable-libass \
+      --enable-libzimg
+
+FROM ffmpeg-builder AS ffmpeg-wasm-builder
+COPY src/bind /src/src/bind
+COPY src/fftools /src/src/fftools
+COPY build/ffmpeg-wasm.sh build.sh
+ENV FFMPEG_LIBS \
+      -lvpx \
+      -lmp3lame \
+      -logg \
+      -ltheora \
+      -lvorbis \
+      -lvorbisenc \
+      -lvorbisfile \
+      -lopus \
+      -lz \
+      -lwebpmux \
+      -lwebp \
+      -lsharpyuv \
+      -lfreetype \
+      -lfribidi \
+      -lharfbuzz \
+      -lass \
+      -lzimg
+RUN mkdir -p /src/dist/umd && bash -x /src/build.sh \
+      ${FFMPEG_LIBS} \
+      -o dist/umd/ffmpeg-core.js
+RUN mkdir -p /src/dist/esm && bash -x /src/build.sh \
+      ${FFMPEG_LIBS} \
+      -sEXPORT_ES6 \
+      -o dist/esm/ffmpeg-core.js
+
+FROM scratch AS exportor
+COPY --from=ffmpeg-wasm-builder /src/dist /dist

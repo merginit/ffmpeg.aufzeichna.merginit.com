@@ -1,0 +1,19 @@
+{
+	"name": "ffmpeg-merginit-com",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build:core": "bash build/build-lgpl-core.sh",
+		"check": "npm run verify:policy && npm run verify:dist",
+		"smoke:local": "node scripts/smoke-browser.mjs dist/ffmpeg-lgpl/0.1.0",
+		"smoke:remote": "node scripts/smoke-remote.mjs",
+		"verify:dist": "node scripts/verify-dist.mjs dist/ffmpeg-lgpl/0.1.0",
+		"verify:policy": "node scripts/verify-policy.mjs",
+		"verify:remote": "node scripts/verify-remote.mjs"
+	},
+	"devDependencies": {
+		"@ffmpeg/ffmpeg": "0.12.15",
+		"@ffmpeg/util": "0.12.2",
+		"playwright": "^1.57.0"
+	}
+}
