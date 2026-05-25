@@ -6,12 +6,6 @@ free browser tools.
 Published runtime assets are versioned under:
 
 ```text
-https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0/
-```
-
-And:
-
-```text
 https://ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0/
 ```
 
@@ -97,8 +91,8 @@ smoke test, and publishes `dist` to GitHub Pages. Custom domains are managed in
 the repository's Pages settings and DNS.
 
 ```sh
-CORE_BASE_URL="https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run smoke:remote
-CORE_BASE_URL="https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run verify:remote
+CORE_BASE_URL="https://ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run smoke:remote
+CORE_BASE_URL="https://ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run verify:remote
 ```
 
 ## Main App Compatibility
