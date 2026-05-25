@@ -170,4 +170,4 @@ RUN mkdir -p /src/dist/esm && bash -x /src/build.sh \
       -o dist/esm/ffmpeg-core.js
 
 FROM scratch AS exportor
-COPY --from=ffmpeg-wasm-builder /src/dist /dist
+COPY --from=ffmpeg-wasm-builder /src/dist/ /

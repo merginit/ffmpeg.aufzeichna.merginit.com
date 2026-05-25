@@ -52,6 +52,10 @@ if (!/sed -i[\s\S]*-Llibpostproc[\s\S]*-lpostproc[\s\S]*\/src\/build\.sh/.test(d
 	fail('Dockerfile does not patch postproc linker flags out of upstream ffmpeg-wasm.sh');
 }
 
+if (!/COPY --from=ffmpeg-wasm-builder \/src\/dist\/ \//.test(dockerfile)) {
+	fail('Dockerfile export stage must copy /src/dist/ to / so build/core-output contains esm/ directly');
+}
+
 if (sourceVersions.upstreamFfmpegWasm?.ref !== 'v0.12.10') {
 	fail('unexpected ffmpeg.wasm upstream ref');
 }
