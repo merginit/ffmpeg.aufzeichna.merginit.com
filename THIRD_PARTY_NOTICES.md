@@ -14,6 +14,7 @@ Required configure flags:
 ```text
 --disable-gpl
 --disable-nonfree
+--disable-postproc
 ```
 
 ## ffmpeg.wasm
@@ -34,5 +35,5 @@ This repo uses the upstream build shape but swaps in `build/Dockerfile.lgpl`.
 Exact refs are recorded in `build/source-versions.json` and published as
 `source-versions.txt` beside each versioned runtime.
 
-The build intentionally excludes GPL/nonfree encoder libraries such as x264,
-x265, and fdk-aac.
+The build intentionally excludes GPL/nonfree encoder libraries and components
+such as x264, x265, fdk-aac, and postproc.

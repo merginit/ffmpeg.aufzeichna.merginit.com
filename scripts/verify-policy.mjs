@@ -19,7 +19,7 @@ const flags = read(flagsPath);
 const dockerfile = read(dockerfilePath);
 const sourceVersions = JSON.parse(read(sourceVersionsPath));
 
-for (const required of ['--disable-gpl', '--disable-nonfree']) {
+for (const required of ['--disable-gpl', '--disable-nonfree', '--disable-postproc']) {
 	if (!flags.includes(required)) fail(`missing ${required} in build/ffmpeg-configure-flags.txt`);
 	if (!dockerfile.includes(required)) fail(`missing ${required} in build/Dockerfile.lgpl`);
 }
@@ -30,6 +30,7 @@ const blockedPatterns = [
 	[/--enable-libx264\b/, 'x264 configure flag'],
 	[/--enable-libx265\b/, 'x265 configure flag'],
 	[/--enable-libfdk_aac\b/, 'fdk-aac configure flag'],
+	[/--enable-postproc\b/, 'postproc configure flag'],
 	[/-lx264\b/, 'x264 linker flag'],
 	[/-lx265\b/, 'x265 linker flag'],
 	[/-lfdk[-_]aac\b/, 'fdk-aac linker flag'],
@@ -40,6 +41,15 @@ const blockedPatterns = [
 for (const [pattern, label] of blockedPatterns) {
 	if (pattern.test(flags)) fail(`${label} appears in configure flags`);
 	if (pattern.test(dockerfile)) fail(`${label} appears in Dockerfile`);
+}
+
+const ffmpegLibsSection = dockerfile.match(/ENV FFMPEG_LIBS[\s\S]*?RUN mkdir -p/);
+if (ffmpegLibsSection && /postproc/.test(ffmpegLibsSection[0])) {
+	fail('postproc appears in FFMPEG_LIBS');
+}
+
+if (!/sed -i[\s\S]*-Llibpostproc[\s\S]*-lpostproc[\s\S]*\/src\/build\.sh/.test(dockerfile)) {
+	fail('Dockerfile does not patch postproc linker flags out of upstream ffmpeg-wasm.sh');
 }
 
 if (sourceVersions.upstreamFfmpegWasm?.ref !== 'v0.12.10') {

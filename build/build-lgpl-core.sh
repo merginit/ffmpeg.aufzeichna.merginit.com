@@ -3,7 +3,6 @@
 set -euo pipefail
 
 CORE_VERSION="${CORE_VERSION:-0.1.0}"
-CUSTOM_DOMAIN="${CUSTOM_DOMAIN:-ffmpeg.merginit.com}"
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/ffmpegwasm/ffmpeg.wasm.git}"
 UPSTREAM_REF="${UPSTREAM_REF:-v0.12.10}"
 UPSTREAM_COMMIT="${UPSTREAM_COMMIT:-c3a763857c5e615ae8674715ad5e4f63ff469e9d}"
@@ -18,10 +17,6 @@ VERSION_DIR="$REPO_ROOT/dist/ffmpeg-lgpl/$CORE_VERSION"
 
 rm -rf "$UPSTREAM_DIR" "$CORE_OUTPUT_DIR" "$VERSION_DIR"
 mkdir -p "$BUILD_DIR" "$VERSION_DIR"
-
-if [[ -n "$CUSTOM_DOMAIN" ]]; then
-	printf '%s\n' "$CUSTOM_DOMAIN" > "$REPO_ROOT/dist/CNAME"
-fi
 
 echo "Cloning ffmpeg.wasm $UPSTREAM_REF..."
 git clone --depth 1 --branch "$UPSTREAM_REF" "$UPSTREAM_REPO" "$UPSTREAM_DIR"

@@ -17,6 +17,7 @@
 --dep-cc=emcc
 --disable-gpl
 --disable-nonfree
+--disable-postproc
 --enable-libvpx
 --enable-libmp3lame
 --enable-libtheora

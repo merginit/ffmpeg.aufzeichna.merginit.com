@@ -6,7 +6,13 @@ free browser tools.
 Published runtime assets are versioned under:
 
 ```text
-https://ffmpeg.merginit.com/ffmpeg-lgpl/0.1.0/
+https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0/
+```
+
+And:
+
+```text
+https://ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0/
 ```
 
 ## What Is Included
@@ -41,10 +47,11 @@ The FFmpeg configure line must include:
 ```text
 --disable-gpl
 --disable-nonfree
+--disable-postproc
 ```
 
 It must not include GPL-only or nonfree encoders/libraries such as x264, x265,
-or fdk-aac.
+fdk-aac, or postproc.
 
 This follows FFmpeg's own legal checklist, which says LGPL builds should compile
 without `--enable-gpl` and without `--enable-nonfree`, and should not use GPL
@@ -86,12 +93,12 @@ npm run smoke:local
 ## Deployment
 
 The GitHub Actions workflow builds the core, runs policy checks, runs a browser
-smoke test, and publishes `dist` to GitHub Pages. The build script writes
-`dist/CNAME` for `ffmpeg.merginit.com`.
+smoke test, and publishes `dist` to GitHub Pages. Custom domains are managed in
+the repository's Pages settings and DNS.
 
 ```sh
-CORE_BASE_URL="https://ffmpeg.merginit.com/ffmpeg-lgpl/0.1.0" npm run smoke:remote
-CORE_BASE_URL="https://ffmpeg.merginit.com/ffmpeg-lgpl/0.1.0" npm run verify:remote
+CORE_BASE_URL="https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run smoke:remote
+CORE_BASE_URL="https://merginit.github.io/ffmpeg.aufzeichna.merginit.com/ffmpeg-lgpl/0.1.0" npm run verify:remote
 ```
 
 ## Main App Compatibility
