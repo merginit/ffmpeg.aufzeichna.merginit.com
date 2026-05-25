@@ -22,11 +22,15 @@ function smokeHtml() {
 	<body>
 		<pre id="status">loading</pre>
 		<script type="module">
-			import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/+esm';
-			import { toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/+esm';
+			import { FFmpeg } from '/node_modules/@ffmpeg/ffmpeg/dist/esm/index.js';
+			import { toBlobURL } from '/node_modules/@ffmpeg/util/dist/esm/index.js';
 
 			const status = document.getElementById('status');
 			const base = new URLSearchParams(location.search).get('base');
+			const classWorkerURL = new URL(
+				'/node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js',
+				location.origin
+			).href;
 
 			try {
 				if (!base) throw new Error('Missing base URL');
@@ -36,6 +40,7 @@ function smokeHtml() {
 				});
 
 				await ffmpeg.load({
+					classWorkerURL,
 					coreURL: await toBlobURL(base + '/ffmpeg-core.js', 'text/javascript'),
 					wasmURL: await toBlobURL(base + '/ffmpeg-core.wasm', 'application/wasm')
 				});
