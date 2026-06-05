@@ -1,0 +1,10 @@
+FFmpeg and FFprobe are free software. The AUFZEICHNA desktop sidecar build
+reports the GNU Lesser General Public License version 3 or later because it is
+configured with --enable-version3 and without GPL/nonfree components.
+
+Project: https://ffmpeg.org/
+Source repository: https://git.ffmpeg.org/ffmpeg.git
+License text: https://www.gnu.org/licenses/lgpl-3.0.html
+
+This notice package is published for:
+https://ffmpeg.aufzeichna.merginit.com/ffmpeg-desktop-lgpl/0.1.0/

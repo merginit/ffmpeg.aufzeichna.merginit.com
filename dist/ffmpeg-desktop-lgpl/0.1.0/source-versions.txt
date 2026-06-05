@@ -1,0 +1,28 @@
+AUFZEICHNA desktop FFmpeg sidecars 0.1.0
+
+Published notice path:
+https://ffmpeg.aufzeichna.merginit.com/ffmpeg-desktop-lgpl/0.1.0/
+
+Bundled sidecars:
+- ffmpeg-x86_64-pc-windows-msvc.exe
+- ffprobe-x86_64-pc-windows-msvc.exe
+
+FFmpeg upstream:
+- Project: https://ffmpeg.org/
+- Source repository: https://git.ffmpeg.org/ffmpeg.git
+- Reported version: n8.0.1-64-g15504610b0-20260221
+- Reported source ref: 15504610b0
+- Reported build toolchain: gcc 15.2.0 (crosstool-NG 1.28.0.1_403899e)
+
+Build policy:
+- LGPLv3-or-later target via --enable-version3
+- GPL and nonfree components are not enabled
+- x264, x265, xvid, fdk-aac, and GPL/nonfree alternatives are disabled
+
+Exact reconstruction instructions:
+1. Check out FFmpeg source ref 15504610b0 from https://git.ffmpeg.org/ffmpeg.git.
+2. Configure with the flags in ffmpeg-configure-flags.txt.
+3. Use a Windows x86_64 MinGW cross toolchain matching the reported build line.
+4. Preserve notices for FFmpeg and each external library enabled in the configure line.
+
+The desktop app repository records the sidecar SHA256 hashes in checksums.sha256.
