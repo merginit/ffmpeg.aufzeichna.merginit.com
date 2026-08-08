@@ -12,6 +12,7 @@ if (!versionDir) fail('missing version directory argument');
 if (!fs.existsSync(versionDir)) fail(`missing version directory ${versionDir}`);
 
 const required = [
+	'index.html',
 	'README.md',
 	'FFmpeg-LGPLv3-or-later.txt',
 	'ffmpeg-configure-flags.txt',
@@ -27,6 +28,7 @@ for (const file of required) {
 const flags = fs.readFileSync(path.join(versionDir, 'ffmpeg-configure-flags.txt'), 'utf8');
 const sourceVersions = fs.readFileSync(path.join(versionDir, 'source-versions.txt'), 'utf8');
 const readme = fs.readFileSync(path.join(versionDir, 'README.md'), 'utf8');
+const index = fs.readFileSync(path.join(versionDir, 'index.html'), 'utf8');
 
 for (const [pattern, label] of [
 	[/--enable-gpl\b/i, '--enable-gpl'],
@@ -57,5 +59,16 @@ for (const requiredText of [
 }
 
 if (!readme.includes('LGPLv3-or-later')) fail('README.md does not state LGPLv3-or-later');
+
+for (const requiredText of [
+	'LGPLv3-or-later',
+	'README.md',
+	'FFmpeg-LGPLv3-or-later.txt',
+	'ffmpeg-configure-flags.txt',
+	'source-versions.txt',
+	'checksums.sha256'
+]) {
+	if (!index.includes(requiredText)) fail(`index.html missing ${requiredText}`);
+}
 
 console.log('Desktop FFmpeg dist verification passed.');

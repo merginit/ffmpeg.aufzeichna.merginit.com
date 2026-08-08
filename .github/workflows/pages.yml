@@ -45,6 +45,9 @@ jobs:
       - name: Verify dist
         run: npm run verify:dist
 
+      - name: Verify desktop notices
+        run: npm run verify:desktop
+
       - name: Browser smoke test
         run: npm run smoke:local
 

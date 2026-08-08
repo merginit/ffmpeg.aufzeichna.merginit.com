@@ -41,6 +41,7 @@ Desktop sidecar notice releases write these files to
 `dist/ffmpeg-desktop-lgpl/<version>/`:
 
 ```text
+index.html
 README.md
 FFmpeg-LGPLv3-or-later.txt
 ffmpeg-configure-flags.txt

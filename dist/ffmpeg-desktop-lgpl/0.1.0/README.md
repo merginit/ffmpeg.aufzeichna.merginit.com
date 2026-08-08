@@ -15,6 +15,7 @@ https://ffmpeg.aufzeichna.merginit.com/ffmpeg-desktop-lgpl/0.1.0/
 
 Files:
 
+- `index.html`: directory landing page linking to all release notices.
 - `FFmpeg-LGPLv3-or-later.txt`: FFmpeg license notice for this sidecar build.
 - `ffmpeg-configure-flags.txt`: configure flags reported by the bundled binaries.
 - `source-versions.txt`: exact source/ref and build provenance notes available for this release.
